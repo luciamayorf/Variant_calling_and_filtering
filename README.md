@@ -1,6 +1,6 @@
 # Variant calling and filtering
 
-In this repository I will perform the variant calling and filtering of a high coverage dataset of WGS samples of 50 individuals at ~30X. All the analyses were performed at CESGA server.
+In this repository, I perform the variant calling and filtering of the high-coverage dataset of WGS samples of 50 Iberian lynx individuals at ~30X. All the analyses were performed at CESGA ft3 server.
 
 ## Variant calling
 
@@ -16,7 +16,7 @@ for input_bam in $(ls /mnt/lustre/hsm/nlsas/notape/home/csic/ebd/jgl/lynx_genome
     echo "${job_id} ${input_bam}" >> /mnt/lustre/scratch/nlsas/home/csic/eye/lmf/logs/deepvariant/job_ids_deepvariant_novogene_lp_sept2023.txt
 done
 ```
-We later perform a small quality check with [bcftools stats](https://samtools.github.io/bcftools/bcftools.html#stats) to make sure that everything went correctly and that there are not weird samples. It doesn't take long to perform the operation, so we can just run it interactively in a loop.
+We later perform a small quality check with [bcftools stats](https://samtools.github.io/bcftools/bcftools.html#stats). 
 
 #### Variant QC
 
@@ -35,7 +35,7 @@ multiqc *_stats.txt
 
 ## gVCFs merging
 
-We will use [GLnexus](https://github.com/dnanexus-rnd/GLnexus), which converts multiple VCF files to a single BCF file, which then needs to be converted to a VCF. We will use the configuration "DeepVariantWGS", which already applies some soft quality filters (AQ >10) to decrease the false positive rate and the VCF file size.
+We will use [GLnexus](https://github.com/dnanexus-rnd/GLnexus) to convert multiple gVCF files into a single BCF file, which then needs to be converted to a VCF. We will use the configuration "DeepVariantWGS", which already applies some soft quality filters (AQ >10) to decrease the false positive rate and the VCF file size.
 
 First, I need to create a list of all the gVCFS I want to merge:
 ```bash
@@ -77,7 +77,7 @@ multiqc c_lp_all_novogene_sept23_mLynPar1.2_ref_stats.txt
 
 Before filtering, we need to identify the repetitive regions in our reference genome. 
 
-I ran [RepeatModeler](https://www.repeatmasker.org/RepeatModeler/) to identify transposable elements, but that was previously done during the reference genome assembly by CNAG collaborators. These repetitive regions are found in the file /mnt/lustre/hsm/nlsas/notape/home/csic/ebd/jgl/reference_genomes/lynx_pardinus_mLynPar1.2/Repeats.4jb.gff3.gz
+I ran [RepeatModeler](https://www.repeatmasker.org/RepeatModeler/) to identify transposable elements, though that was previously done during the reference genome assembly by CNAG collaborators during reference genome assambly. These repetitive regions are found in the file /mnt/lustre/hsm/nlsas/notape/home/csic/ebd/jgl/reference_genomes/lynx_pardinus_mLynPar1.2/Repeats.4jb.gff3.gz
 
 After testing different options, we decided to mask the genome with a combination of the Repeats.4jb.gff3.gz file of intersperse repeats and the low complexity regions calculated by [Repeatmasker](https://www.repeatmasker.org/) using the script [repeatmasker_lowcomplex.sh](https://github.com/luciamayorf/Variant_calling_and_filtering/blob/main/scripts/repeatmasker_lowcomplex.sh)
 
@@ -120,7 +120,7 @@ We are going to apply the following filters to the VCF file:
 1.  Filter 1: removing variants in **repetitive/low complexity** regions.
 2.  Filter 2: removing **non-biallic** sites.
 3.  Filter 3: removing **invariant** sites (they would be singletons of the reference genome).
-4.  Filter 4: removing variants with a **low quality score**. I think QUAL >= 20 should be enough (99% confident that the genotype is real)
+4.  Filter 4: removing variants with a **low quality score**. QUAL >= 20 should be enough (99% confident that the genotype is real)
 5.  Filter 5: removing **indels**.
 
 We apply the filters by running the script [variant_filter_1to5.sh](https://github.com/luciamayorf/Variant_calling_and_filtering/blob/main/scripts/variant_filter_1to5.sh) <ref.fa> <in.vcf> <masked_regions.bed>
@@ -140,7 +140,7 @@ These are the number of SNPs removed in each of the filters:
 | Filter5      |     1325874    |   337250          |
 
 
-To obtain the VCFs with the QUAL20 filter (I will probably use this VCF from now on), I run the script [variant_filter_1to5_QUAL20.sh](https://github.com/luciamayorf/Variant_calling_and_filtering/blob/main/scripts/variant_filter_1to5_QUAL20.sh) <reference_fasta> <input_vcf>:
+To obtain the VCFs with the QUAL20 filter (I use this VCF from now on), I run the script [variant_filter_1to5_QUAL20.sh](https://github.com/luciamayorf/Variant_calling_and_filtering/blob/main/scripts/variant_filter_1to5_QUAL20.sh) <reference_fasta> <input_vcf>:
 ```{bash}
 sbatch -t 00:10:00 --mem 10GB /home/csic/eye/lmf/scripts/variant_filtering/variant_filter_1to5_QUAL20.sh /mnt/lustre/hsm/nlsas/notape/home/csic/ebd/jgl/reference_genomes/lynx_pardinus_mLynPar1.2/mLynPar1.2.scaffolds.revcomp.scaffolds.fa /mnt/lustre/hsm/nlsas/notape/home/csic/ebd/jgl/lynx_genome/lynx_data/mLynPar1.2_ref_vcfs/novogene_lp_sept23/c_lp_all_novogene_sept23_mLynPar1.2_ref.vcf.gz #job ID: 5990353
 ```
@@ -158,11 +158,11 @@ sbatch -t 00:10:00 --mem 10GB /home/csic/eye/lmf/scripts/variant_filtering/varia
 
 ### 2. Mean read depth filtering
 
-After testing how to filter each individual per chromosome mean read depth (to exclude possible paralogs found in each individual), we saw that most windows were shared across individuals, so we decided to apply this filter for the whole population.
+After testing how to filter each individual per chromosome mean read depth (to exclude possible paralogs found in each individual), we saw that most windows were shared across individuals, so we decided to apply this filter for the whole VCF.
 
 #### Calculating the mean read depth in 10kbp windows
 
-First we will calculate mean read depth in consecutive 10kbp windows along the genome using [mosdepth](https://github.com/brentp/mosdepth), which generates a bed file with the mean coverage per 10kbp window.
+First, we  calculate mean read depth in consecutive 10kbp windows along the genome using [mosdepth](https://github.com/brentp/mosdepth), which generates a bed file with the mean coverage per 10kbp window.
 
 I run the script [mean_rd_filtering_bed_generation.sh](https://github.com/luciamayorf/Variant_calling_and_filtering/blob/main/scripts/depth_filtering_bed_generation.sh) <input_bam> <output_path>:
 ```bash
@@ -172,7 +172,7 @@ for input_bam in $(ls /mnt/lustre/hsm/nlsas/notape/home/csic/ebd/jgl/lynx_genome
 done
 ```
 
-IMPORTANT: from now on, we will also **exclude the scaffolds**, as they usually present very high read depth values (and very few defined 10kbp windows, as they are quite small). If I ever need to recover this information, I would need to apply a different depth coverage filter for these scaffolds (I have not removed the SNPs yet).
+IMPORTANT: from now on, we will also **exclude the scaffolds**, as they usually present very high read depth values (and very few defined 10kbp windows, since they are quite small). If I ever need to recover this information, I would need to apply a different depth coverage filter for these scaffolds (I have not removed the SNPs yet).
 
 
 #### Obtaining the bed of excluded windows
@@ -215,7 +215,7 @@ After this the read depth filter, we have the following number of SNPs:
 
 #### Genotypes QC
 
-Before applying the missingness, I will apply a fast genotypes QC with vcftools and [plink](https://www.cog-genomics.org/plink/).
+Before applying the missingness filter, I perform a fast genotypes QC with vcftools and [plink](https://www.cog-genomics.org/plink/).
 
 The script [genotypes_qc_vcftools.sh](https://github.com/luciamayorf/Variant_calling_and_filtering/blob/main/scripts/genotypes_qc_vcftools.sh) calculates the allele frequencies, the mean depth per individual and the mean depth per site, the site quality, the proportion of missing data per individual and the number of singletons to check the quality of the genotypes and the heterozigosity and inbreeding coefficients. It also performs a PCA. 
 
@@ -232,7 +232,7 @@ Rscript /home/csic/eye/lmf/scripts/genotypes_QC/genotypes_qc_plots.R c_lp_all_no
 
 ### 3. Missing genotypes filtering
 
-We will apply a genotype missingness filtering to avoid analyzing variants that are not informative enough and might introduce noise into our results. First, we will calculate the number of missing genotypes for each SNP in order to draw a distribution of data missingness across the entire genome.
+We will apply a genotype missingness filtering to avoid analyzing variants that are not informative enough. First, we will calculate the number of missing genotypes for each SNP in order to draw a distribution of data missingness across the entire genome.
 
 ```{bash}
 bcftools query -f '%CHROM:%POS\t[%GT\t]\n' c_lp_all_novogene_sept23_mLynPar1.2_ref.filter5_QUAL20_rd.vcf | awk '{missing=0; for(i=2; i<=NF; i++) if($i=="./.") missing++; print $1, missing}' > ./missingness_filtering/missing_gt_count_c_lp_novogene_sept23.txt
@@ -265,7 +265,7 @@ sbatch -c 5 --mem=5GB -t 00:10:00 /home/csic/eye/lmf/scripts/variant_filtering/v
 | Miss         |     1327251    |   135             |
 
 
-NOTE: The final filter I applied for the reference panel for imputation is much more strict (missing in 1 individual maximum). See Rmd.
+NOTE: The final filter I applied for the reference panel used for imputation is much more strict (missing in 1 individual maximum). See Rmd.
 
 ---
 
