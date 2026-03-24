@@ -265,7 +265,7 @@ sbatch -c 5 --mem=5GB -t 00:10:00 /home/csic/eye/lmf/scripts/variant_filtering/v
 | Miss         |     1327251    |   135             |
 
 
-NOTE: The final filter I applied for the reference panel used for imputation is much more strict (missing in 1 individual maximum). See Rmd.
+NOTE: The final filter I applied for the reference panel used for imputation is much more strict (missing in 1 individual maximum - See Rmd). We end up keeping 1285379 SNPs. 
 
 ---
 
