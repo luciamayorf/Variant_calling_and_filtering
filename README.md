@@ -1,6 +1,6 @@
-# Variant calling and filtering
+# Variant calling, filtering, polarization and functional annotation
 
-In this repository, I perform the variant calling and filtering of the high-coverage dataset of WGS samples of 50 Iberian lynx individuals at ~30X. All the analyses were performed at CESGA ft3 server.
+In this repository, I perform the variant calling and filtering of the high-coverage dataset of WGS samples of 50 Iberian lynx individuals at ~35X. All the analyses were performed at CESGA ft3 server.
 
 ## Variant calling
 
@@ -277,7 +277,7 @@ To polarize the SNPs (define ancestral vs. derived alleles), we followed the par
 
 # Functional annotation
 
-We want to functionally annotate the variants to asign them a degree of deleteriousness with SnpEff. For that, we first need to build the reference genome database. For more detail, go to [Functional annotation section](https://github.com/luciamayorf/Variant_calling_and_filtering/blob/main/functional_annotation/README.md).
+Here, we functionally annotate the variants to asign them a degree of deleteriousness with SnpEff. For that, we first need to build the reference genome database. For more detail, go to [Functional annotation section](https://github.com/luciamayorf/Variant_calling_and_filtering/blob/main/functional_annotation/README.md).
 
 
 
