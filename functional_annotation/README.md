@@ -1,6 +1,6 @@
 ## Ancestral protein and CDS fasta files generation
 
-First, we need to obtain the longest peptide and CDS files containing the derived alleles resulting from polarization to avoid duplicate annotations. We are going to follow CNAG's team script [CDS2seq.v2.pl]() to obtain the ancestral files from the GFF3 and the ancestral version of reference genome and then select the longest peptide. Finally, we generate a GFF3 file that contains only the information for the selected transcripts using the custom script [gff_longest_single_transcript.sh](https://github.com/luciamayorf/Variant_calling_and_filtering/tree/main/functional_annotation/scripts).
+Before performing the Snpeff functional annotation, we need to obtain the longest peptide and CDS files containing the derived alleles resulting from polarization to avoid duplicate annotations. We follow CNAG's team script [CDS2seq.v2.pl]() to obtain the ancestral files from the GFF3 and the ancestral version of reference genome and then select the longest peptide. Finally, we generate a GFF3 file that contains only the information for the selected transcripts, using the custom script [gff_longest_single_transcript.sh](https://github.com/luciamayorf/Variant_calling_and_filtering/tree/main/functional_annotation/scripts/gff_longest_single_transcript.sh).
 
 ```bash
 # obtain the ancestral version of CDS and protein FASTA files
@@ -31,7 +31,7 @@ awk '$3 == "gene"' LYPA1_2A.longest.isoform_single_transcript.gff3 | cut -f9 | s
 
 ## Database building
 
-The Iberian lynx new version of the reference genome (mLynPar1.2) is not found within the SnpEff database. We are going to add the version containing the derived alleles (resulting from polarization). We will build the database using the reference genome and the annotation file. 
+The Iberian lynx ancestral version of the reference genome (mLynPar1.2) is not found within the SnpEff database. We need to build the database using the reference genome and the annotation file. 
 
 For that, we first need to modify the snpEff.config file to include the new database. 
 ```bash
