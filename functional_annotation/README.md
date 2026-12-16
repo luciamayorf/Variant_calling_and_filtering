@@ -1,6 +1,6 @@
 ## Ancestral protein and CDS fasta files generation
 
-Before performing the Snpeff functional annotation, we need to obtain the longest peptide and CDS files containing the derived alleles resulting from polarization to avoid duplicate annotations. We follow CNAG's team script [CDS2seq.v2.pl](https://github.com/cnag-aat/scripts/blob/main/CDS2seq.v2.pl) to obtain the ancestral files from the GFF3 and the ancestral version of reference genome and then select the longest peptide. Finally, we generate a GFF3 file that contains only the information for the selected transcripts, using the custom script [gff_longest_single_transcript.sh](https://github.com/luciamayorf/Variant_calling_and_filtering/tree/main/functional_annotation/scripts/gff_longest_single_transcript.sh).
+Before performing the SnpEff functional annotation, we need to obtain the longest peptide and CDS files containing the derived alleles resulting from polarization to avoid duplicate annotations. We follow CNAG's team script [CDS2seq.v2.pl](https://github.com/cnag-aat/scripts/blob/main/CDS2seq.v2.pl) to obtain the ancestral files from the GFF3 and the ancestral version of reference genome and then select the longest peptide. Finally, we generate a GFF3 file that contains only the information for the selected transcripts, using the custom script [gff_longest_single_transcript.sh](https://github.com/luciamayorf/Variant_calling_and_filtering/tree/main/functional_annotation/scripts/gff_longest_single_transcript.sh).
 
 ```bash
 # obtain the ancestral version of CDS and protein FASTA files
